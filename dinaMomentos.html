@@ -198,6 +198,94 @@
             object-fit: cover;
         }
 
+        /* Encontro com várias fotos: passa pro lado (arrastando ou pelas setinhas) */
+        .slides {
+            position: relative;
+        }
+
+        .slides-track {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            overscroll-behavior-x: contain;
+        }
+
+        .slides-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        .slides-track>button {
+            flex: 0 0 100%;
+            scroll-snap-align: center;
+        }
+
+        .slides-count {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 3px 9px;
+            border-radius: 50px;
+            background: rgba(40, 10, 22, .6);
+            color: #fff;
+            font: 700 .78rem 'Segoe UI', Tahoma, sans-serif;
+            pointer-events: none;
+        }
+
+        .polaroid .slides-arrow {
+            position: absolute;
+            top: 50%;
+            width: 34px;
+            height: 34px;
+            margin-top: -17px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .85);
+            color: var(--rose-dark);
+            font-size: 1.1rem;
+            font-weight: 700;
+            line-height: 1;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, .18);
+            touch-action: manipulation;
+        }
+
+        .slides-arrow.prev {
+            left: 8px;
+        }
+
+        .slides-arrow.next {
+            right: 8px;
+        }
+
+        .slides-arrow[disabled] {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .slides-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 9px;
+        }
+
+        .slides-dots[hidden] {
+            display: none;
+        }
+
+        .slides-dots span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #f3c4d4;
+            transition: background .2s, transform .2s;
+        }
+
+        .slides-dots span.on {
+            background: var(--rose-dark);
+            transform: scale(1.25);
+        }
+
         .polaroid figcaption {
             margin-top: 10px;
             text-align: center;
@@ -328,6 +416,34 @@
             text-align: center;
         }
 
+        .viewer-nav {
+            position: absolute;
+            top: 50%;
+            width: 44px;
+            height: 44px;
+            margin-top: -22px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .9);
+            color: var(--rose-dark);
+            font-size: 1.4rem;
+            font-weight: 700;
+            line-height: 1;
+            touch-action: manipulation;
+        }
+
+        .viewer-nav.prev {
+            left: 10px;
+        }
+
+        .viewer-nav.next {
+            right: 10px;
+        }
+
+        .viewer-nav[hidden] {
+            display: none;
+        }
+
         .viewer-close {
             position: absolute;
             top: calc(12px + env(safe-area-inset-top));
@@ -368,6 +484,8 @@
     <!-- Foto ampliada (abre ao tocar numa foto) -->
     <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
         <button type="button" class="viewer-close" id="viewer-close" aria-label="Fechar">✕</button>
+        <button type="button" class="viewer-nav prev" id="viewer-prev" aria-label="Foto anterior" hidden>‹</button>
+        <button type="button" class="viewer-nav next" id="viewer-next" aria-label="Próxima foto" hidden>›</button>
         <img id="viewer-img" alt="">
         <p id="viewer-caption"></p>
         <a class="btn-download" id="viewer-download" href="#">⬇️ Baixar foto</a>
@@ -381,13 +499,23 @@
            assets/Dina/fotos/ e acrescente uma linha aqui embaixo.
            (date é opcional: deixe '' se não quiser mostrar;
             name é o nome do arquivo quando ela baixar a foto)
+           Várias fotos do mesmo encontro: use photos: [ ... ] numa linha só
+           (ficam juntas numa polaroid, passando pro lado)
            ============================================================ */
         const MOMENTS = [
             { src: 'assets/Dina/fotos/Diná e Nick 18-11-2026.jpeg', caption: 'Nossa primeira foto 🤍', date: '18/11/2026 · nosso primeiro encontro', name: 'Diná e Nick 18-11-2026' },
             { src: 'assets/Dina/fotos/Diná e Nick 19-11-2026.jpeg', caption: 'Quando ganhamos sentimento 🌷', date: '19/11/2026 · um dia muito gostoso', name: 'Diná e Nick 19-11-2026' },
             { src: 'assets/Dina/fotos/Diná e Nick 24-11-2026.jpeg', caption: 'Xadrez e muito tempo juntos ♟️', date: '24/11/2026', name: 'Diná e Nick 24-11-2026' },
+            {
+                date: '04/12/2026 · Duna 2 no cinema', photos: [
+                    { src: 'assets/Dina/fotos/Diná e Nick 04-12-2026.jpeg', caption: 'Nosso primeiro filme juntos 🍿', name: 'Diná e Nick 04-12-2026' },
+                    { src: 'assets/Dina/fotos/Diná e Nick 04-12-2026 - 2.jpeg', caption: 'De mãos dadas no escurinho do cinema 🎬', name: 'Diná e Nick 04-12-2026 - 2' },
+                    { src: 'assets/Dina/fotos/Diná e Nick 04-12-2026 - 3.jpeg', caption: 'A primeira mulher que eu levei pra casa de carro foi você 🚗', name: 'Diná e Nick 04-12-2026 - 3' },
+                ]
+            },
         ];
-        // ⚠️ Ao adicionar foto, atualize também o número em data-new="momentos-N" no dina.html
+        // ⚠️ Ao adicionar um encontro, atualize também o número em data-new="momentos-N" no dina.html
+        //    (N = quantidade de encontros, ou seja, de linhas/polaroids aqui em cima)
         //    (assim o selo "Novo ✨" volta a aparecer pra ela)
 
         /* Aberta por cima do buquê (botão "Guardar" do dina0.html → cantinho → aqui)?
@@ -438,40 +566,112 @@
             };
         }
 
-        MOMENTS.forEach((m, i) => {
+        MOMENTS.forEach((moment, i) => {
+            // Cada foto leva a data do encontro (aparece na legenda e na foto ampliada)
+            const photos = (moment.photos || [moment]).map(p => ({ ...p, date: moment.date }));
+
             const wrap = document.createElement('div');
             wrap.className = 'moment';
 
             const fig = document.createElement('figure');
             fig.className = 'polaroid';
 
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.setAttribute('aria-label', 'Ampliar foto: ' + m.caption);
-            const img = document.createElement('img');
-            img.src = m.src;
-            img.alt = m.caption;
-            img.loading = i < 2 ? 'eager' : 'lazy';
-            img.decoding = 'async';
-            // Arquivo que não existe: some com a polaroid em vez de mostrar imagem quebrada
-            img.onerror = () => wrap.remove();
-            btn.appendChild(img);
-            btn.addEventListener('click', () => openViewer(m));
+            const slides = document.createElement('div');
+            slides.className = 'slides';
+            const track = document.createElement('div');
+            track.className = 'slides-track';
+            slides.appendChild(track);
 
             const cap = document.createElement('figcaption');
-            cap.textContent = m.caption;
-            if (m.date) {
-                const d = document.createElement('small');
-                d.textContent = m.date;
-                cap.appendChild(d);
-            }
-
-            fig.append(btn, cap);
-
             const dl = document.createElement('a');
             dl.className = 'btn-download';
             dl.textContent = '⬇️ Baixar foto';
-            downloadLink(m, dl);
+
+            let current = 0;
+            let count, dots, prev, next;
+
+            function show(idx) {
+                const list = [...track.children].map(b => b._photo);
+                if (!list.length) return wrap.remove();
+                current = Math.max(0, Math.min(idx, list.length - 1));
+                const m = list[current];
+                cap.textContent = m.caption;
+                if (m.date) {
+                    const d = document.createElement('small');
+                    d.textContent = m.date;
+                    cap.appendChild(d);
+                }
+                downloadLink(m, dl);
+                const multi = list.length > 1;
+                slides.querySelectorAll('.slides-count, .slides-arrow').forEach(el => el.hidden = !multi);
+                if (dots) dots.hidden = !multi;
+                if (!multi) return;
+                count.textContent = (current + 1) + '/' + list.length;
+                prev.disabled = current === 0;
+                next.disabled = current === list.length - 1;
+                [...dots.children].forEach((dot, k) => dot.classList.toggle('on', k === current));
+            }
+
+            photos.forEach((m, k) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn._photo = m;
+                btn.setAttribute('aria-label', 'Ampliar foto: ' + m.caption);
+                const img = document.createElement('img');
+                img.src = m.src;
+                img.alt = m.caption;
+                img.loading = i < 2 && k === 0 ? 'eager' : 'lazy';
+                img.decoding = 'async';
+                // Arquivo que não existe: some com a foto em vez de mostrar imagem quebrada
+                img.onerror = () => {
+                    btn.remove();
+                    if (dots && dots.lastChild) dots.lastChild.remove();
+                    show(current);
+                };
+                btn.appendChild(img);
+                btn.addEventListener('click', () => {
+                    const list = [...track.children].map(b => b._photo);
+                    openViewer(list, list.indexOf(m));
+                });
+                track.appendChild(btn);
+            });
+
+            if (photos.length > 1) {
+                count = document.createElement('span');
+                count.className = 'slides-count';
+                prev = document.createElement('button');
+                prev.type = 'button';
+                prev.className = 'slides-arrow prev';
+                prev.setAttribute('aria-label', 'Foto anterior');
+                prev.textContent = '‹';
+                next = document.createElement('button');
+                next.type = 'button';
+                next.className = 'slides-arrow next';
+                next.setAttribute('aria-label', 'Próxima foto');
+                next.textContent = '›';
+                const go = d => track.scrollTo({ left: (current + d) * track.clientWidth, behavior: 'smooth' });
+                prev.addEventListener('click', () => go(-1));
+                next.addEventListener('click', () => go(1));
+                slides.append(count, prev, next);
+
+                dots = document.createElement('div');
+                dots.className = 'slides-dots';
+                photos.forEach(() => dots.appendChild(document.createElement('span')));
+
+                let raf;
+                track.addEventListener('scroll', () => {
+                    cancelAnimationFrame(raf);
+                    raf = requestAnimationFrame(() => {
+                        const idx = Math.round(track.scrollLeft / track.clientWidth);
+                        if (idx !== current) show(idx);
+                    });
+                });
+            }
+
+            fig.append(slides);
+            if (dots) fig.append(dots);
+            fig.append(cap);
+            show(0);
 
             wrap.append(fig, dl);
             gallery.appendChild(wrap);
@@ -484,11 +684,24 @@
         gallery.appendChild(next);
 
         /* Foto ampliada */
-        function openViewer(m) {
+        const viewerPrev = document.getElementById('viewer-prev');
+        const viewerNext = document.getElementById('viewer-next');
+        let viewerList = [], viewerIdx = 0;
+
+        function showInViewer(idx) {
+            viewerIdx = idx;
+            const m = viewerList[idx];
             viewerImg.src = m.src;
             viewerImg.alt = m.caption;
             viewerCaption.textContent = m.caption + (m.date ? ' · ' + m.date : '');
             downloadLink(m, document.getElementById('viewer-download'));
+            viewerPrev.hidden = idx === 0;
+            viewerNext.hidden = idx >= viewerList.length - 1;
+        }
+
+        function openViewer(list, idx) {
+            viewerList = list;
+            showInViewer(Math.max(0, idx));
             viewer.hidden = false;
             document.body.style.overflow = 'hidden';
             if (window.DinaPlayer && DinaPlayer.closePlaylist) DinaPlayer.closePlaylist();
@@ -501,7 +714,26 @@
 
         document.getElementById('viewer-close').addEventListener('click', closeViewer);
         viewer.addEventListener('click', e => { if (e.target === viewer) closeViewer(); });
-        document.addEventListener('keydown', e => { if (e.key === 'Escape' && !viewer.hidden) closeViewer(); });
+        viewerPrev.addEventListener('click', () => showInViewer(viewerIdx - 1));
+        viewerNext.addEventListener('click', () => showInViewer(viewerIdx + 1));
+        document.addEventListener('keydown', e => {
+            if (viewer.hidden) return;
+            if (e.key === 'Escape') closeViewer();
+            if (e.key === 'ArrowLeft' && viewerIdx > 0) showInViewer(viewerIdx - 1);
+            if (e.key === 'ArrowRight' && viewerIdx < viewerList.length - 1) showInViewer(viewerIdx + 1);
+        });
+
+        // Arrastar pro lado na foto ampliada (celular)
+        let touchX = null;
+        viewer.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+        viewer.addEventListener('touchend', e => {
+            if (touchX === null) return;
+            const dx = e.changedTouches[0].clientX - touchX;
+            touchX = null;
+            if (Math.abs(dx) < 50) return;
+            if (dx > 0 && viewerIdx > 0) showInViewer(viewerIdx - 1);
+            if (dx < 0 && viewerIdx < viewerList.length - 1) showInViewer(viewerIdx + 1);
+        }, { passive: true });
 
         /* Pétalas caindo de leve */
         const COLORS = ['#e91e63', '#f06292', '#f8bbd0', '#ff8fab', '#f48fb1'];
