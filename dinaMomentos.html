@@ -215,7 +215,7 @@
             display: none;
         }
 
-        .slides-track>button {
+        .slides-track>* {
             flex: 0 0 100%;
             scroll-snap-align: center;
         }
@@ -284,6 +284,19 @@
         .slides-dots span.on {
             background: var(--rose-dark);
             transform: scale(1.25);
+        }
+
+        /* Vídeo dentro da polaroid */
+        .slide-video {
+            background: #1a0a10;
+        }
+
+        .slide-video video {
+            display: block;
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            object-fit: cover;
+            background: #1a0a10;
         }
 
         .polaroid figcaption {
@@ -400,6 +413,18 @@
             box-shadow: 0 5px 18px rgba(0, 0, 0, .35);
         }
 
+        .viewer video {
+            max-width: 100%;
+            max-height: calc(100% - 130px);
+            border-radius: 6px;
+            background: #000;
+        }
+
+        .viewer video[hidden],
+        .viewer img[hidden] {
+            display: none;
+        }
+
         .viewer img {
             max-width: 100%;
             max-height: calc(100% - 130px);
@@ -475,10 +500,10 @@
 
         <header>
             <h1>Nossos momentos 📸</h1>
-            <p>Um cantinho pra guardar as nossas fotos, encontro por encontro. 🌷</p>
+            <p>Um cantinho pra guardar as nossas fotos e vídeos, encontro por encontro. 🌷</p>
         </header>
 
-        <section class="gallery" id="gallery" aria-label="Fotos"></section>
+        <section class="gallery" id="gallery" aria-label="Fotos e vídeos"></section>
     </main>
 
     <!-- Foto ampliada (abre ao tocar numa foto) -->
@@ -487,6 +512,7 @@
         <button type="button" class="viewer-nav prev" id="viewer-prev" aria-label="Foto anterior" hidden>‹</button>
         <button type="button" class="viewer-nav next" id="viewer-next" aria-label="Próxima foto" hidden>›</button>
         <img id="viewer-img" alt="">
+        <video id="viewer-video" controls playsinline preload="metadata" hidden></video>
         <p id="viewer-caption"></p>
         <a class="btn-download" id="viewer-download" href="#">⬇️ Baixar foto</a>
     </div>
@@ -501,6 +527,8 @@
             name é o nome do arquivo quando ela baixar a foto)
            Várias fotos do mesmo encontro: use photos: [ ... ] numa linha só
            (ficam juntas numa polaroid, passando pro lado)
+           Vídeo (.mp4) entra do mesmo jeito que foto, em assets/Dina/videos/
+           pos (opcional): qual parte da foto aparece na polaroid, ex.: '70% 50%'
            ============================================================ */
         const MOMENTS = [
             { src: 'assets/Dina/fotos/Diná e Nick 18-11-2026.jpeg', caption: 'Nossa primeira foto 🤍', date: '18/11/2026 · nosso primeiro encontro', name: 'Diná e Nick 18-11-2026' },
@@ -511,6 +539,15 @@
                     { src: 'assets/Dina/fotos/Diná e Nick 04-12-2026.jpeg', caption: 'Nosso primeiro filme juntos 🍿', name: 'Diná e Nick 04-12-2026' },
                     { src: 'assets/Dina/fotos/Diná e Nick 04-12-2026 - 2.jpeg', caption: 'De mãos dadas no escurinho do cinema 🎬', name: 'Diná e Nick 04-12-2026 - 2' },
                     { src: 'assets/Dina/fotos/Diná e Nick 04-12-2026 - 3.jpeg', caption: 'A primeira mulher que eu levei pra casa de carro foi você 🚗', name: 'Diná e Nick 04-12-2026 - 3' },
+                ]
+            },
+            { src: 'assets/Dina/fotos/Diná e Nick 10-12-2026.jpeg', caption: 'Uma noite de muitos beijos e saudade 💋', date: '10/12/2026', name: 'Diná e Nick 10-12-2026', pos: '68% 50%' },
+            {
+                date: '15/12/2026 · Duna: Parte Três no cinema', photos: [
+                    { src: 'assets/Dina/fotos/Diná e Nick 15-12-2026 (Duna).jpeg', caption: 'Duna 3, nosso primeiro hiperfoco 🏜️', name: 'Diná e Nick 15-12-2026 (Duna)' },
+                    { src: 'assets/Dina/fotos/Diná e Nick 15-12-2026.jpeg', caption: 'Segunda sessão juntos 🍿', name: 'Diná e Nick 15-12-2026' },
+                    { src: 'assets/Dina/videos/Diná e Nick 15-12-2026.mp4', caption: 'De mãos dadas 🤍', name: 'Diná e Nick 15-12-2026' },
+                    { src: 'assets/Dina/videos/Diná e Nick 15-12-2026 (2).mp4', caption: 'Um dia emocionante em todos os sentidos 🤍', name: 'Diná e Nick 15-12-2026 (2)' },
                 ]
             },
         ];
@@ -534,6 +571,8 @@
            - Celular: abre o "compartilhar" do aparelho, que tem "Salvar imagem"
              (no iPhone é o jeito de ela ir direto pra galeria / Fotos)
            - Computador (ou celular sem esse recurso): baixa o arquivo normal */
+        const isVideo = m => /\.(mp4|webm|mov)$/i.test(m.src);
+
         function fileName(m) {
             const ext = (m.src.match(/\.\w+$/) || ['.jpg'])[0];
             return (m.name || 'Foto') + ext;
@@ -548,7 +587,7 @@
                 e.preventDefault();
                 try {
                     const blob = await (await fetch(m.src)).blob();
-                    const file = new File([blob], fileName(m), { type: blob.type || 'image/jpeg' });
+                    const file = new File([blob], fileName(m), { type: blob.type || (isVideo(m) ? 'video/mp4' : 'image/jpeg') });
                     if (navigator.canShare({ files: [file] })) {
                         await navigator.share({ files: [file] });
                         return;
@@ -591,6 +630,8 @@
             let count, dots, prev, next;
 
             function show(idx) {
+                // Passou pra outra foto: pausa o vídeo que estava tocando
+                track.querySelectorAll('video').forEach(v => v.pause());
                 const list = [...track.children].map(b => b._photo);
                 if (!list.length) return wrap.remove();
                 current = Math.max(0, Math.min(idx, list.length - 1));
@@ -602,6 +643,7 @@
                     cap.appendChild(d);
                 }
                 downloadLink(m, dl);
+                dl.textContent = isVideo(m) ? '⬇️ Baixar vídeo' : '⬇️ Baixar foto';
                 const multi = list.length > 1;
                 slides.querySelectorAll('.slides-count, .slides-arrow').forEach(el => el.hidden = !multi);
                 if (dots) dots.hidden = !multi;
@@ -613,6 +655,25 @@
             }
 
             photos.forEach((m, k) => {
+                if (isVideo(m)) {
+                    const box = document.createElement('div');
+                    box.className = 'slide-video';
+                    box._photo = m;
+                    const video = document.createElement('video');
+                    video.src = m.src + '#t=0.1'; // mostra o primeiro quadro antes de dar play
+                    video.controls = true;
+                    video.playsInline = true;
+                    video.preload = 'metadata';
+                    video.setAttribute('aria-label', m.caption);
+                    video.onerror = () => {
+                        box.remove();
+                        if (dots && dots.lastChild) dots.lastChild.remove();
+                        show(current);
+                    };
+                    box.appendChild(video);
+                    track.appendChild(box);
+                    return;
+                }
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn._photo = m;
@@ -622,6 +683,7 @@
                 img.alt = m.caption;
                 img.loading = i < 2 && k === 0 ? 'eager' : 'lazy';
                 img.decoding = 'async';
+                if (m.pos) img.style.objectPosition = m.pos;
                 // Arquivo que não existe: some com a foto em vez de mostrar imagem quebrada
                 img.onerror = () => {
                     btn.remove();
@@ -684,6 +746,7 @@
         gallery.appendChild(next);
 
         /* Foto ampliada */
+        const viewerVideo = document.getElementById('viewer-video');
         const viewerPrev = document.getElementById('viewer-prev');
         const viewerNext = document.getElementById('viewer-next');
         let viewerList = [], viewerIdx = 0;
@@ -691,10 +754,22 @@
         function showInViewer(idx) {
             viewerIdx = idx;
             const m = viewerList[idx];
-            viewerImg.src = m.src;
+            viewerVideo.pause();
+            const video = isVideo(m);
+            viewerImg.hidden = video;
+            viewerVideo.hidden = !video;
+            if (video) {
+                viewerVideo.src = m.src;
+                viewerImg.removeAttribute('src');
+            } else {
+                viewerImg.src = m.src;
+                viewerVideo.removeAttribute('src');
+            }
             viewerImg.alt = m.caption;
             viewerCaption.textContent = m.caption + (m.date ? ' · ' + m.date : '');
-            downloadLink(m, document.getElementById('viewer-download'));
+            const viewerDl = document.getElementById('viewer-download');
+            downloadLink(m, viewerDl);
+            viewerDl.textContent = video ? '⬇️ Baixar vídeo' : '⬇️ Baixar foto';
             viewerPrev.hidden = idx === 0;
             viewerNext.hidden = idx >= viewerList.length - 1;
         }
@@ -708,6 +783,7 @@
         }
 
         function closeViewer() {
+            viewerVideo.pause();
             viewer.hidden = true;
             document.body.style.overflow = '';
         }
@@ -734,6 +810,11 @@
             if (dx > 0 && viewerIdx > 0) showInViewer(viewerIdx - 1);
             if (dx < 0 && viewerIdx < viewerList.length - 1) showInViewer(viewerIdx + 1);
         }, { passive: true });
+
+        // Deu play num vídeo: pausa a música do tocador pra não tocar uma por cima da outra
+        document.addEventListener('play', e => {
+            if (e.target.tagName === 'VIDEO' && window.DinaPlayer) DinaPlayer.pause();
+        }, true);
 
         /* Pétalas caindo de leve */
         const COLORS = ['#e91e63', '#f06292', '#f8bbd0', '#ff8fab', '#f48fb1'];

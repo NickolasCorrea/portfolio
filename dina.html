@@ -250,7 +250,7 @@
             gap: 6px;
             padding: 5px;
             margin: 0 auto 18px;
-            max-width: 420px;
+            max-width: 480px;
             border-radius: 50px;
             background: rgba(255, 255, 255, .7);
             border: 1px solid rgba(194, 24, 91, .15);
@@ -267,6 +267,19 @@
             font: 600 .95rem 'Segoe UI', Tahoma, sans-serif;
             transition: background .2s, color .2s;
             touch-action: manipulation;
+        }
+
+        @media (max-width: 380px) {
+            .tab {
+                padding: 10px 6px;
+                font-size: .88rem;
+            }
+        }
+
+        .paper-physical .body.closing {
+            margin-top: 1.4em;
+            font-weight: 700;
+            text-align: left;
         }
 
         .tab[aria-selected="true"] {
@@ -558,24 +571,30 @@
                         <small id="card-buque-desc">Derrubar as rosas e abrir a carta de novo</small></span>
                     <span class="hub-arrow">›</span>
                 </a>
-                <a class="hub-card" href="#cartas">
+                <a class="hub-card" href="#cartas" data-new="cartas-4">
                     <span class="hub-emoji">💌</span>
                     <span class="hub-text"><strong>Cartas guardadas</strong>
-                        <small>A carta virtual e a de papel, pra reler quando quiser</small></span>
+                        <small>Todas as cartinhas, pra reler quando quiser</small></span>
                     <span class="hub-arrow">›</span>
                 </a>
                 <!-- data-new: mostra o selo "Novo ✨" até ela abrir a página (some sozinho depois).
                      O número é a quantidade de fotos: ao pôr foto nova, aumente ele e o selo volta -->
-                <a class="hub-card" href="dinaMomentos.html" data-new="momentos-4">
+                <a class="hub-card" href="dinaMomentos.html" data-new="momentos-6">
                     <span class="hub-emoji">📸</span>
                     <span class="hub-text"><strong>Nossos momentos</strong>
-                        <small>Nossas fotos, guardadas aqui</small></span>
+                        <small>Nossas fotos e vídeos, guardados aqui</small></span>
+                    <span class="hub-arrow">›</span>
+                </a>
+                <a class="hub-card" href="dinaReencontro.html" data-new="convite-2">
+                    <span class="hub-emoji">🌷</span>
+                    <span class="hub-text"><strong>Um novo convite</strong>
+                        <small>Posso te chamar pra sair mais uma vez?</small></span>
                     <span class="hub-arrow">›</span>
                 </a>
                 <a class="hub-card" href="dinaInvite.html">
                     <span class="hub-emoji">🥂</span>
-                    <span class="hub-text"><strong>Um convite</strong>
-                        <small>Tenho uma proposta pra você...</small></span>
+                    <span class="hub-text"><strong>O primeiro convite</strong>
+                        <small>Aquela proposta irrecusável...</small></span>
                     <span class="hub-arrow">›</span>
                 </a>
             </nav>
@@ -592,9 +611,13 @@
 
         <div class="tabs" role="tablist">
             <button class="tab" role="tab" id="tab-virtual" aria-controls="panel-virtual"
-                aria-selected="true">💌 Carta virtual</button>
+                aria-selected="true">💌 Virtual</button>
             <button class="tab" role="tab" id="tab-fisica" aria-controls="panel-fisica"
-                aria-selected="false">📜 Carta de papel</button>
+                aria-selected="false">📜 10/11</button>
+            <button class="tab" role="tab" id="tab-dezembro" aria-controls="panel-dezembro"
+                aria-selected="false">💗 10/12</button>
+            <button class="tab" role="tab" id="tab-acolhida" aria-controls="panel-acolhida"
+                aria-selected="false">🤍 21/12</button>
         </div>
 
         <!-- ============ CARTA VIRTUAL ============ -->
@@ -631,7 +654,7 @@
             </div>
         </section>
 
-        <!-- ============ CARTA DE PAPEL ============ -->
+        <!-- ============ CARTA DE 10/11 (de papel) ============ -->
         <section class="panel" id="panel-fisica" role="tabpanel" aria-labelledby="tab-fisica" hidden>
             <article class="paper-physical">
                 <svg class="ornament" viewBox="0 0 500 60" aria-hidden="true"><use href="#flourish" /></svg>
@@ -681,8 +704,8 @@
             </article>
 
             <div class="pdf-row">
-                <a class="btn btn-pdf" href="assets/Dina/carta_fisica.pdf" download="Carta de papel - Diná.pdf">
-                    ⬇️ Baixar carta de papel (PDF)</a>
+                <a class="btn btn-pdf" href="assets/Dina/carta_fisica.pdf" download="Carta de 10-11 - Diná.pdf">
+                    ⬇️ Baixar carta de 10/11 (PDF)</a>
             </div>
 
             <!-- Foto da carta impressa: salve em assets/Dina/carta_fisica.jpg (se não existir, isso some) -->
@@ -691,6 +714,87 @@
                     onerror="document.getElementById('photo').remove()">
                 <figcaption>A carta de verdade 📜</figcaption>
             </figure>
+        </section>
+
+        <!-- ============ CARTA DE 10/12 ============ -->
+        <section class="panel" id="panel-dezembro" role="tabpanel" aria-labelledby="tab-dezembro" hidden>
+            <article class="paper-physical">
+                <svg class="ornament" viewBox="0 0 500 60" aria-hidden="true"><use href="#flourish" /></svg>
+
+                <p class="date">10 de dezembro de 2026</p>
+                <p class="greet">Querida Diná,</p>
+
+                <p class="body">Gostaria de começar essa carta dizendo o quão especial e maravilhosa você tem sido
+                    pra mim. Esses últimos dias têm sido espetaculares, pois em todos os momentos que estou com você,
+                    sinto paz, felicidade, carinho e muito amor. Eu já senti essas emoções antes, mas dessa vez é
+                    diferente, como se tivesse um toque único... algo realmente mágico 🌷</p>
+
+                <p class="body">Você é uma mulher encantadora, inteligente, linda, dedicada, carinhosa e com um
+                    coração cheio de amor. Como sempre digo, até parece que você veio de um sonho meu... Tem sido
+                    incrível conhecer você, e cada vez quero passar mais tempo ao seu lado, pois gosto do seu jeito
+                    calmo, organizado, e adoro suas risadas e os momentos em que você vira uma “imperatriz”, que
+                    coloca os cavalos em suas devidas posições.</p>
+
+                <p class="body">Sei que passamos poucos dias juntos ainda, mas eles têm sido inesquecíveis. Apesar
+                    de estar no começo da carreira e não ter muito, gosto de me dedicar ao máximo por quem amo, e
+                    como já disse anteriormente, eu queria te dar um castelo enorme cheio de flores, princesa.
+                    Enquanto o castelo não chega, vou construindo aos poucos: tijolo por tijolo, momento por momento
+                    ao seu lado.</p>
+
+                <p class="body">Também queria que soubesse que estou ansioso para nossos próximos encontros, pois
+                    sempre que você está por perto, fico feliz e me sinto no céu. E se não fosse por você, eu não
+                    teria gostado tanto de Duna e de Attack on Titan, nem me interessado por tantas outras coisas,
+                    como músicas, astrologia, religião e certos filmes que ainda quero assistir... E agora estamos
+                    aqui, esperando a próxima sessão de cinema: Duna: Parte Três.</p>
+
+                <p class="body closing">Saiba que você é muito especial pra mim, flor do meu coração 💗</p>
+
+                <p class="signature">Beijos, Nick.</p>
+
+                <svg class="ornament bottom" viewBox="0 0 500 60" aria-hidden="true"><use href="#flourish" /></svg>
+            </article>
+        </section>
+
+        <!-- ============ CARTA DE 21/12 ============ -->
+        <!-- ✏️ Se a carta à mão sair diferente (ou com outra data), lembre de mudar aqui também -->
+        <section class="panel" id="panel-acolhida" role="tabpanel" aria-labelledby="tab-acolhida" hidden>
+            <article class="paper-physical">
+                <svg class="ornament" viewBox="0 0 500 60" aria-hidden="true"><use href="#flourish" /></svg>
+
+                <p class="date">21 de dezembro de 2026</p>
+                <p class="greet">Querida Diná,</p>
+
+                <p class="body">Escrevo essa carta pra te dizer uma coisa que eu talvez ainda não tenha conseguido
+                    explicar direito em palavras: o quão incrível você é. Não só nos dias bonitos, de cinema, risadas
+                    e partidas de xadrez, mas principalmente nos dias difíceis, que é quando a gente descobre quem as
+                    pessoas realmente são.</p>
+
+                <p class="body">Na primeira carta que te escrevi, lá em novembro, eu te agradeci pelas conversas que
+                    tivemos quando eu estava passando por uma fase complicada. Hoje eu consigo dizer com mais clareza:
+                    eu estava com depressão, e você esteve ali comigo, com paciência, sem me julgar, me ouvindo mesmo
+                    quando eu não sabia direito o que dizer. Talvez você nem imagine o quanto isso significou pra mim.</p>
+
+                <p class="body">E no dia 16, um dia depois de Duna 3, eu perdi meu emprego. Justo num dia em que a
+                    gente tinha discutido. Você poderia ter se afastado, mas escolheu ficar. Foi gentil, ficou do meu
+                    lado e quis me acolher, mesmo quando eu não era a melhor companhia do mundo. Isso diz muito sobre
+                    o coração enorme que você tem, e eu nunca vou esquecer.</p>
+
+                <p class="body">Você é companheira, forte, sensível e carinhosa. É aquela pessoa que, mesmo
+                    carregando as próprias batalhas, ainda encontra espaço pra cuidar de quem está perto. E eu tenho
+                    muita sorte de ser uma dessas pessoas.</p>
+
+                <p class="body">Não sei exatamente o que vem pela frente agora, mas sei que vou me reerguer. O castelo
+                    cheio de flores que te prometi pode demorar um pouquinho mais, mas continua de pé nos meus planos,
+                    tijolo por tijolo. Como dizem em Duna, o medo é o assassino da mente... e com você do meu lado, eu
+                    tenho bem menos medo.</p>
+
+                <p class="body closing">Obrigado por ser a minha calmaria no meio da tempestade de areia, flor do meu
+                    coração 🤍</p>
+
+                <p class="signature">Com todo o meu carinho, Nick.</p>
+
+                <svg class="ornament bottom" viewBox="0 0 500 60" aria-hidden="true"><use href="#flourish" /></svg>
+            </article>
         </section>
         </section>
     </main>
@@ -729,10 +833,18 @@
             const cartas = location.hash === '#cartas';
             document.getElementById('view-home').hidden = cartas;
             document.getElementById('view-cartas').hidden = !cartas;
+            if (cartas) {
+                // Primeira vez depois da carta nova: já abre nela
+                let seen = false;
+                try { seen = localStorage.getItem('dina-visto-cartas-4') === '1'; } catch (e) { }
+                if (!seen) selectTab(document.getElementById('tab-acolhida'));
+                try { localStorage.setItem('dina-visto-cartas-4', '1'); } catch (e) { }
+            } else {
+                markNew();
+            }
             window.scrollTo(0, 0);
         }
         window.addEventListener('hashchange', route);
-        route();
 
         /* Abas */
         const tabs = [...document.querySelectorAll('.tab')];
@@ -752,6 +864,7 @@
             const saved = document.getElementById(localStorage.getItem('dina-aba'));
             if (saved && tabs.includes(saved)) selectTab(saved);
         } catch (e) { }
+        route(); // depois das abas: a carta nova pode precisar abrir sozinha
 
         /* Pétalas caindo de leve */
         const COLORS = ['#e91e63', '#f06292', '#f8bbd0', '#ff8fab', '#f48fb1'];
