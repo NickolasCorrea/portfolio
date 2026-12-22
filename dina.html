@@ -616,8 +616,6 @@
                 aria-selected="false">📜 10/11</button>
             <button class="tab" role="tab" id="tab-dezembro" aria-controls="panel-dezembro"
                 aria-selected="false">💗 10/12</button>
-            <button class="tab" role="tab" id="tab-acolhida" aria-controls="panel-acolhida"
-                aria-selected="false">🤍 21/12</button>
         </div>
 
         <!-- ============ CARTA VIRTUAL ============ -->
@@ -754,48 +752,6 @@
                 <svg class="ornament bottom" viewBox="0 0 500 60" aria-hidden="true"><use href="#flourish" /></svg>
             </article>
         </section>
-
-        <!-- ============ CARTA DE 21/12 ============ -->
-        <!-- ✏️ Se a carta à mão sair diferente (ou com outra data), lembre de mudar aqui também -->
-        <section class="panel" id="panel-acolhida" role="tabpanel" aria-labelledby="tab-acolhida" hidden>
-            <article class="paper-physical">
-                <svg class="ornament" viewBox="0 0 500 60" aria-hidden="true"><use href="#flourish" /></svg>
-
-                <p class="date">21 de dezembro de 2026</p>
-                <p class="greet">Querida Diná,</p>
-
-                <p class="body">Escrevo essa carta pra te dizer uma coisa que eu talvez ainda não tenha conseguido
-                    explicar direito em palavras: o quão incrível você é. Não só nos dias bonitos, de cinema, risadas
-                    e partidas de xadrez, mas principalmente nos dias difíceis, que é quando a gente descobre quem as
-                    pessoas realmente são.</p>
-
-                <p class="body">Na primeira carta que te escrevi, lá em novembro, eu te agradeci pelas conversas que
-                    tivemos quando eu estava passando por uma fase complicada. Hoje eu consigo dizer com mais clareza:
-                    eu estava com depressão, e você esteve ali comigo, com paciência, sem me julgar, me ouvindo mesmo
-                    quando eu não sabia direito o que dizer. Talvez você nem imagine o quanto isso significou pra mim.</p>
-
-                <p class="body">E no dia 16, um dia depois de Duna 3, eu perdi meu emprego. Justo num dia em que a
-                    gente tinha discutido. Você poderia ter se afastado, mas escolheu ficar. Foi gentil, ficou do meu
-                    lado e quis me acolher, mesmo quando eu não era a melhor companhia do mundo. Isso diz muito sobre
-                    o coração enorme que você tem, e eu nunca vou esquecer.</p>
-
-                <p class="body">Você é companheira, forte, sensível e carinhosa. É aquela pessoa que, mesmo
-                    carregando as próprias batalhas, ainda encontra espaço pra cuidar de quem está perto. E eu tenho
-                    muita sorte de ser uma dessas pessoas.</p>
-
-                <p class="body">Não sei exatamente o que vem pela frente agora, mas sei que vou me reerguer. O castelo
-                    cheio de flores que te prometi pode demorar um pouquinho mais, mas continua de pé nos meus planos,
-                    tijolo por tijolo. Como dizem em Duna, o medo é o assassino da mente... e com você do meu lado, eu
-                    tenho bem menos medo.</p>
-
-                <p class="body closing">Obrigado por ser a minha calmaria no meio da tempestade de areia, flor do meu
-                    coração 🤍</p>
-
-                <p class="signature">Com todo o meu carinho, Nick.</p>
-
-                <svg class="ornament bottom" viewBox="0 0 500 60" aria-hidden="true"><use href="#flourish" /></svg>
-            </article>
-        </section>
         </section>
     </main>
 
@@ -837,7 +793,7 @@
                 // Primeira vez depois da carta nova: já abre nela
                 let seen = false;
                 try { seen = localStorage.getItem('dina-visto-cartas-4') === '1'; } catch (e) { }
-                if (!seen) selectTab(document.getElementById('tab-acolhida'));
+                if (!seen) selectTab(document.getElementById('tab-dezembro'));
                 try { localStorage.setItem('dina-visto-cartas-4', '1'); } catch (e) { }
             } else {
                 markNew();
