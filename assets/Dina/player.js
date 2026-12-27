@@ -11,6 +11,9 @@
    Uso: <link rel="stylesheet" href="assets/Dina/player.css"> no <head> e
         <script src="assets/Dina/player.js"></script> no fim do <body>.
    As páginas falam com ele por window.DinaPlayer.
+
+   No jogo (dinaJogo.html) a barra não aparece: os controles ficam no menu de
+   pausa, que usa select/step/toggle/seek/onChange lá do fim deste arquivo.
    ========================================================= */
 (function () {
     if (window.DinaPlayer) return;
@@ -146,6 +149,50 @@
     let sfxEnabled = true;
     const sfxListeners = [];
     const failed = new Set();
+    const changeListeners = [];
+    const changed = () => changeListeners.forEach(cb => { try { cb(); } catch (e) { } });
+
+    /* ---------- Volume, com entrada e saída suaves ---------- */
+    let baseVol = 0.6;        // o volume que ela escolheu
+    let gain = 1;             // 0 a 1: abaixa por um instante sem mexer na escolha dela
+    let gainTimer = 0, duckTimer = 0;
+    let held = false;         // a página pediu silêncio (ex.: outra música tocando no jogo)
+    function setVolume(v) {
+        baseVol = Math.min(1, Math.max(0, +v || 0));
+        audio.volume = baseVol * gain;
+    }
+    function rampGain(to, ms, done) {
+        clearInterval(gainTimer);
+        const end = () => { gain = to; audio.volume = baseVol * gain; if (done) done(); };
+        if (!volumeSupported || audio.paused) return end();
+        const from = gain, t0 = Date.now();
+        gainTimer = setInterval(() => {
+            const k = (Date.now() - t0) / ms;
+            if (k >= 1) { clearInterval(gainTimer); return end(); }
+            gain = from + (to - from) * k; audio.volume = baseVol * gain;
+        }, 40);
+    }
+    // Todo "tocar" passa por aqui: em silêncio pedido pela página, não toca
+    function start() { return held ? Promise.resolve() : audio.play(); }
+    // Silencia (sem contar como pausa dela) e depois volta do mesmo ponto
+    function hold(on) {
+        if (on === held) return;
+        held = on;
+        if (on) rampGain(0, 500, () => audio.pause());
+        else {
+            const wasPlaying = !audio.paused;
+            if (!wasPlaying) gain = volumeSupported ? 0 : 1;
+            audio.volume = baseVol * gain;
+            play().then(() => rampGain(1, 700)).catch(() => { gain = 1; audio.volume = baseVol; });
+        }
+    }
+    // Abaixa por alguns segundos (ex.: um piano tocando no jogo)
+    function duck(to, ms) {
+        if (held) return;
+        rampGain(to, 300);
+        clearTimeout(duckTimer);
+        duckTimer = setTimeout(() => { if (!held) rampGain(1, 900); }, ms);
+    }
 
     /* ---------- Guardar / recuperar o momento da música ---------- */
     let lastSave = 0;
@@ -160,7 +207,7 @@
                 time: pendingSeek !== null ? pendingSeek : (audio.currentTime || 0),
                 paused: userPaused,
                 loop: isLooping,
-                vol: audio.volume,
+                vol: baseVol,
                 muted: audio.muted,
                 sfx: sfxEnabled,
                 at: now,
@@ -190,7 +237,7 @@
             b.innerHTML = `<span class="num">${playingNow ? '♪' : i + 1}</span><span>${t.title}</span>`;
             b.addEventListener('click', () => {
                 userPaused = false;
-                if (i === current) audio.play().catch(() => { });
+                if (i === current) start().catch(() => { });
                 else loadTrack(i, true);
             });
             tracksEl.appendChild(b);
@@ -226,7 +273,8 @@
         updateMediaSession();
         renderPlaylist();
         save(true);
-        if (autoplay) audio.play().catch(() => { });
+        changed();
+        if (autoplay) start().catch(() => { });
     }
 
     // Se o navegador ainda não começou do segundo certo, ajusta assim que puder
@@ -248,13 +296,13 @@
     // Toca, a não ser que ela tenha pausado (chamado pelas páginas, ex.: toque no buquê)
     function play() {
         if (userPaused || failed.size === TRACKS.length) return Promise.resolve();
-        return audio.play();
+        return start();
     }
 
     function togglePlay() {
         if (audio.paused) {
             userPaused = false;
-            audio.play().catch(() => { });
+            start().catch(() => { });
         } else {
             userPaused = true;
             audio.pause();
@@ -281,6 +329,7 @@
             try { navigator.mediaSession.playbackState = playing ? 'playing' : 'paused'; } catch (e) { }
         }
         renderPlaylist();
+        changed();
     }
 
     function setLoop(on) {
@@ -321,8 +370,8 @@
     loopBtn.addEventListener('click', () => { setLoop(!isLooping); save(true); });
     sfxBtn.addEventListener('click', () => { setSfx(!sfxEnabled); save(true); });
     volumeEl.addEventListener('input', e => {
-        audio.volume = e.target.value;
-        if (audio.muted && audio.volume > 0) setMuted(false); // mexeu no volume: volta o som
+        setVolume(e.target.value);
+        if (audio.muted && baseVol > 0) setMuted(false); // mexeu no volume: volta o som
         save();
     });
     muteBtn.addEventListener('click', () => { setMuted(!audio.muted); save(true); });
@@ -373,7 +422,7 @@
     // Controles na tela de bloqueio / central de controle do celular
     if ('mediaSession' in navigator) {
         const handlers = {
-            play: () => { userPaused = false; audio.play().catch(() => { }); },
+            play: () => { userPaused = false; start().catch(() => { }); },
             pause: () => { userPaused = true; audio.pause(); save(true); },
             nexttrack: () => { userPaused = false; nextTrack(); },
             previoustrack: () => { userPaused = false; prevTrack(); },
@@ -390,15 +439,15 @@
         // Música que saiu da lista, ou estado antigo sem "src": começa pela primeira.
         const saved = TRACKS.findIndex(t => t.src === state.src);
         const recent = saved >= 0 && Date.now() - (state.at || 0) < MAX_AGE_MS;
-        if (typeof state.vol === 'number') { audio.volume = state.vol; volumeEl.value = state.vol; }
-        else audio.volume = volumeEl.value;
+        if (typeof state.vol === 'number') { setVolume(state.vol); volumeEl.value = state.vol; }
+        else setVolume(volumeEl.value);
         setLoop(!!state.loop);
         setSfx(state.sfx !== false);
         setMuted(!!state.muted);
         userPaused = recent && !!state.paused;
         loadTrack(recent ? saved : 0, false, recent ? state.time : 0);
     } else {
-        audio.volume = volumeEl.value;
+        setVolume(volumeEl.value);
         setMuted(false);
         loadTrack(0, false);
     }
@@ -431,5 +480,33 @@
         closePlaylist() { playlistEl.classList.add('closed'); },
         get sfxEnabled() { return sfxEnabled; },
         onSfxChange(cb) { sfxListeners.push(cb); },
+
+        /* Controles completos, pra quem tem os próprios botões (o menu de pausa do jogo) */
+        tracks: TRACKS.map(t => t.title),
+        artist: ARTIST,
+        failed: i => failed.has(i),
+        get index() { return current; },
+        get playing() { return !audio.paused && !held; },
+        get paused() { return userPaused; },
+        get time() { return pendingSeek !== null ? pendingSeek : (audio.currentTime || 0); },
+        get duration() { return isFinite(audio.duration) ? audio.duration : 0; },
+        get volume() { return baseVol; },
+        set volume(v) { setVolume(v); volumeEl.value = baseVol; save(true); },
+        canVolume: volumeSupported,
+        get muted() { return audio.muted; },
+        set muted(on) { setMuted(on); save(true); },
+        get loop() { return isLooping; },
+        set loop(on) { setLoop(on); save(true); changed(); },
+        select(i) {
+            userPaused = false;
+            if (i === current) start().catch(() => { });
+            else loadTrack(i, true);
+            save(true);
+        },
+        resume() { userPaused = false; save(true); return start(); },
+        seek(sec) { pendingSeek = null; if (isFinite(audio.duration)) audio.currentTime = sec; save(true); },
+        hold,
+        duck,
+        onChange(cb) { changeListeners.push(cb); },
     };
 })();
